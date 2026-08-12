@@ -1,5 +1,7 @@
 # MealYOSU Kitchen Helper
 
+<p align="center"><img src="docs/social-preview.png" alt="MealYOSU Kitchen Helper · 食有数 · 厨房小助手" width="640"></p>
+
 [English](README.en.md) · [中文](README.md)
 
 一个可本地运行、无存储的膳食健康智能体 Skill + 工作流示例。它将用户本轮**明确确认**的饮食偏好、当餐食材和实际做饭条件，组织成有取舍的菜单与最终建议卡。

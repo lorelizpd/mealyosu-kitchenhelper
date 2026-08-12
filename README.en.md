@@ -1,5 +1,7 @@
 # MealYOSU Kitchen Helper
 
+<p align="center"><img src="docs/social-preview.png" alt="MealYOSU Kitchen Helper · 食有数 · 厨房小助手" width="640"></p>
+
 [English](README.en.md) · [中文](README.md)
 
 A portable, local-only Skill and workflow example for an everyday dietary-health meal-design Agent. It turns a user's **explicitly confirmed** everyday preferences, ingredients, time, equipment and occasion into a considered meal proposal and, only after a second confirmation, a local meal memo card.
