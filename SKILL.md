@@ -1,6 +1,7 @@
 ---
 name: mealyosu-kitchenhelper
 description: Organize a no-storage, non-medical meal note from the current meal only.
+version: 0.2.3
 ---
 
 # MealYOSU Kitchen Helper
