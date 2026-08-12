@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>食有数 MealYOSU · 厨房小助手 · 开源版演示</title>
-<meta name="description" content="本地优先、零存储的膳食健康 Agent Skill 演示：把用户明确确认的本餐上下文，组织成有取舍的菜单与最终建议卡。">
+<title>食有数 MealYOSU · 厨房小助手 · 工作流演示</title>
+<meta name="description" content="本地优先、零存储的膳食健康 Agent Skill 演示：用户用自然语言描述本餐，Agent 采访、确认、编排菜单，最后输出 JSON 与离线餐卡。">
 <style>
   :root {
     --canvas: #fdf8f0;
@@ -32,188 +32,197 @@
     font: 16px/1.7 "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
   .eyebrow { color: var(--primary); font-size: 14px; font-weight: 700; margin: 0 0 14px; letter-spacing: .06em; }
   h1, h2, h3 { font-family: "Noto Serif SC", "Songti SC", Georgia, serif; }
 
-  /* ---------- header ---------- */
-  header.site {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 20px 0; border-bottom: 1px solid var(--line);
-  }
-  .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+  header.site { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; text-decoration: none; color: var(--ink); }
   .brand-mark { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); box-shadow: 13px 0 0 var(--line-strong); }
   .brand small { color: var(--muted); font-size: 13px; font-weight: 400; }
   nav.gnav { display: flex; gap: 22px; font-size: 14px; }
   nav.gnav a { color: var(--ink); text-decoration: none; }
   nav.gnav a:hover { color: var(--primary); }
 
-  /* ---------- hero ---------- */
-  section.hero {
-    padding: 64px 0 52px; border-bottom: 1px solid var(--line);
-    background: linear-gradient(180deg, var(--surface-warm), var(--canvas));
-  }
-  section.hero h1 { font-size: 42px; line-height: 1.25; margin: 0 0 16px; }
+  section.hero { padding: 56px 0 48px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--surface-warm), var(--canvas)); }
+  section.hero h1 { font-size: 38px; line-height: 1.28; margin: 0 0 14px; }
   section.hero h1 span { color: var(--primary); }
-  .lead { color: var(--muted); font-size: 18px; max-width: 640px; margin-bottom: 26px; }
+  .lead { color: var(--muted); font-size: 17px; max-width: 660px; margin-bottom: 22px; }
   .actions { display: flex; gap: 12px; flex-wrap: wrap; }
   .button {
     display: inline-flex; align-items: center; justify-content: center;
-    min-height: 46px; padding: 0 20px; border: 1px solid transparent; border-radius: 8px;
-    font-weight: 700; text-decoration: none; cursor: pointer;
+    min-height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: 8px;
+    font-weight: 700; text-decoration: none; cursor: pointer; font-size: 14px;
     transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
   }
   .button-primary { background: var(--primary); color: #fff; }
   .button-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
   .button-secondary { border-color: var(--line); color: var(--ink); background: var(--surface); }
   .button-secondary:hover { border-color: var(--line-strong); }
+  .button:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
 
-  /* ---------- sections ---------- */
-  section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+  section { padding: 52px 0; border-bottom: 1px solid var(--line); }
   section:last-child { border-bottom: 0; }
-  h2.sec { font-size: 28px; margin: 0 0 10px; }
-  .sec-sub { color: var(--muted); margin: 0 0 30px; max-width: 720px; }
+  h2.sec { font-size: 26px; margin: 0 0 10px; }
+  .sec-sub { color: var(--muted); margin: 0 0 28px; max-width: 720px; }
+  .card { border-radius: var(--radius); padding: 24px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
 
-  .card {
-    border-radius: var(--radius); padding: 24px; border: 1px solid var(--line);
-    background: var(--surface); box-shadow: var(--shadow);
+  /* ---------- scenario picker ---------- */
+  .scenario-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .scenario {
+    flex: 1 1 240px; text-align: left; padding: 16px; border-radius: var(--radius);
+    border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+    transition: border-color .18s ease, transform .18s ease;
   }
+  .scenario:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .scenario.active { border-color: var(--primary); background: var(--primary-soft); }
+  .scenario .s-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .scenario .s-desc { color: var(--muted); font-size: 13px; }
 
-  /* ---------- demo workspace ---------- */
-  .demo-workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  @media (max-width: 860px) { .demo-workspace { grid-template-columns: 1fr; } }
-  .demo-panel h3 { margin: 0 0 12px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
-  .demo-panel h3 .step { background: var(--primary); color: #fff; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-family: "Noto Sans SC", sans-serif; }
-  textarea.json-input {
-    width: 100%; min-height: 250px; resize: vertical; padding: 14px;
-    border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft);
-    font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink);
-  }
-  textarea.json-input:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
-  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-  .chip {
-    border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
-    padding: 5px 14px; font-size: 13px; cursor: pointer; color: var(--ink);
-  }
-  .chip:hover { border-color: var(--primary); color: var(--primary); }
-  .demo-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-  .msg { margin-top: 12px; font-size: 14px; min-height: 22px; }
-  .msg.ok { color: var(--success); }
-  .msg.err { color: var(--primary-dark); white-space: pre-wrap; }
+  /* ---------- conversation + panel ---------- */
+  .demo-workspace { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; align-items: start; }
+  @media (max-width: 900px) { .demo-workspace { grid-template-columns: 1fr; } }
 
-  /* ---------- renderer output ---------- */
-  .renderer-out { background: var(--surface-soft); border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 18px; min-height: 320px; }
-  .renderer-out.empty { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; text-align: center; }
-  /* meal card (mirrors render.py output) */
+  .chat { display: flex; flex-direction: column; gap: 14px; max-height: 560px; overflow-y: auto; padding-right: 6px; }
+  .bubble { max-width: 88%; padding: 12px 15px; border-radius: 14px; font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+  .bubble.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+  .bubble.agent { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .bubble.agent b { color: var(--primary-dark); }
+  .bubble.gate { align-self: center; background: var(--success-soft); border: 1px solid #c9d9cf; color: var(--success); font-weight: 700; font-size: 13px; border-radius: 999px; padding: 6px 16px; }
+  .bubble.json { align-self: stretch; background: var(--surface-soft); border: 1px solid var(--line-strong); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; }
+  .bubble .meta { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+  .choices { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .choice {
+    text-align: left; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); cursor: pointer; font-size: 14px; color: var(--ink);
+    transition: border-color .15s ease;
+  }
+  .choice:hover { border-color: var(--primary); }
+  .choice:disabled { opacity: .5; cursor: default; }
+  .choice.picked { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+  .chat-controls { display: flex; gap: 10px; margin-top: 6px; }
+
+  .right-panel { display: flex; flex-direction: column; gap: 16px; }
+  .stage-card h3 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .stage-card h3 .step { background: var(--primary); color: #fff; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-family: "Noto Sans SC", sans-serif; }
+  .stage-list { display: grid; gap: 6px; font-size: 13.5px; }
+  .stage-item { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .stage-item.done { color: var(--success); }
+  .stage-item.current { color: var(--ink); font-weight: 700; }
+  .stage-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); flex: 0 0 auto; }
+  .stage-item.done .stage-dot { background: var(--success); }
+  .stage-item.current .stage-dot { background: var(--primary); }
+
+  .renderer-out { background: var(--surface-soft); border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 16px; min-height: 220px; }
+  .renderer-out.empty { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13.5px; text-align: center; }
   .meal-card {
     --paper:#FDF8F0; --card:#FFFFFF; --surface2:#FAF1E6; --border:#E8DDD0; --primary2:#C73E1D; --ink2:#B5391F; --text2:#2D2A26; --muted2:#756B63; --success2:#496B5B;
     background: var(--paper); border: 1px solid var(--border); border-radius: 20px;
-    box-shadow: 0 12px 30px rgb(95 64 38 / 9%); overflow: hidden; font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Noto Sans SC", "PingFang SC", sans-serif; color: var(--text2);
+    box-shadow: 0 12px 30px rgb(95 64 38 / 9%); overflow: hidden; font: 14.5px/1.7 -apple-system, BlinkMacSystemFont, "Noto Sans SC", "PingFang SC", sans-serif; color: var(--text2);
   }
-  .meal-card .m-head { padding: 22px 22px 18px; background: linear-gradient(135deg, #FAF1E6, #FFF); border-bottom: 1px solid var(--border); }
+  .meal-card .m-head { padding: 20px 20px 16px; background: linear-gradient(135deg, #FAF1E6, #FFF); border-bottom: 1px solid var(--border); }
   .meal-card .m-eyebrow { margin: 0 0 4px; color: var(--primary2); font-size: 11px; font-weight: 700; letter-spacing: .12em; }
-  .meal-card .m-title { margin: 0; font-family: "Noto Serif SC", "Songti SC", serif; font-size: 26px; }
+  .meal-card .m-title { margin: 0; font-family: "Noto Serif SC", "Songti SC", serif; font-size: 24px; }
   .meal-card .m-sub { margin: 6px 0 0; color: var(--muted2); font-size: 13px; }
-  .meal-card .m-confirmed { display: inline-block; margin-top: 12px; padding: 3px 9px; border: 1px solid #BFD0C5; border-radius: 999px; background: #F2F7F3; color: var(--success2); font-size: 11px; font-weight: 700; }
-  .meal-card .m-body { padding: 18px 22px; }
-  .meal-card .m-body h4 { margin: 0 0 12px; font-size: 15px; color: var(--ink2); }
+  .meal-card .m-confirmed { display: inline-block; margin-top: 11px; padding: 3px 9px; border: 1px solid #BFD0C5; border-radius: 999px; background: #F2F7F3; color: var(--success2); font-size: 11px; font-weight: 700; }
+  .meal-card .m-body { padding: 16px 20px; }
+  .meal-card .m-body h4 { margin: 0 0 11px; font-size: 14.5px; color: var(--ink2); }
   .meal-card .m-body h4::before { content: ''; display: inline-block; width: 4px; height: 15px; margin-right: 8px; vertical-align: -2px; border-radius: 3px; background: var(--primary2); }
   .meal-card ul { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
   .meal-card li { position: relative; padding: 11px 13px 11px 28px; border: 1px solid #F0E7DD; border-radius: 12px; background: #FFFDFC; }
   .meal-card li::before { content: '·'; position: absolute; left: 12px; color: var(--primary2); font-size: 22px; line-height: 19px; }
-  .meal-card .m-foot { margin: 0; padding: 12px 22px; background: #FAF8F5; border-top: 1px solid var(--border); color: var(--muted2); font-size: 11px; }
+  .meal-card .m-foot { margin: 0; padding: 11px 20px; background: #FAF8F5; border-top: 1px solid var(--border); color: var(--muted2); font-size: 11px; }
 
   /* ---------- workflow ---------- */
   .wf-frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
-  .wf-frame svg { display: block; width: 100%; height: auto; }
+  .wf-frame img { display: block; width: 100%; height: auto; }
 
   /* ---------- boundary ---------- */
   .boundary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  @media (max-width: 860px) { .boundary-grid { grid-template-columns: 1fr; } }
-  .boundary-card h3 { margin: 0 0 10px; font-size: 17px; }
+  @media (max-width: 900px) { .boundary-grid { grid-template-columns: 1fr; } }
+  .boundary-card h3 { margin: 0 0 10px; font-size: 16px; }
   .boundary-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
   .boundary-card li { margin: 6px 0; }
   .tag-open { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--success-soft); color: var(--success); font-size: 12px; font-weight: 700; }
   .tag-no { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); font-size: 12px; font-weight: 700; }
 
-  /* ---------- footer ---------- */
   footer.site { padding: 30px 0 40px; color: var(--muted); font-size: 13px; }
   footer.site .footer-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 700; margin-bottom: 8px; }
   footer.site a { color: var(--primary); }
+  .note-small { font-size: 12.5px; color: var(--muted); }
 </style>
 </head>
 <body>
 
-<!-- ===== Header ===== -->
 <div class="wrap">
   <header class="site">
     <a class="brand" href="#top"><span class="brand-mark"></span>食有数 <small>/ MealYOSU · 厨房小助手</small></a>
     <nav class="gnav">
-      <a href="#demo">在线演示</a>
-      <a href="#workflow">工作流</a>
+      <a href="#demo">工作流演示</a>
+      <a href="#workflow">执行架构</a>
       <a href="#boundary">边界</a>
     </nav>
   </header>
 </div>
 
-<!-- ===== Hero ===== -->
 <section class="hero" id="top">
   <div class="wrap">
-    <p class="eyebrow">膳食健康与安全助手 · 开源版演示</p>
-    <h1>今天这顿怎么吃，<span>先确认，再给参考。</span></h1>
-    <p class="lead">这是一个可本地运行、无存储的膳食健康 Agent Skill 演示。把用户<b>明确确认</b>的本餐上下文，组织成有取舍的菜单与最终建议卡。本页为开源包「MealYOSU Kitchen Helper」的交互演示：编辑确认后的 JSON，即可看到渲染出的餐卡。</p>
+    <p class="eyebrow">膳食健康与安全助手 · 开源包工作流演示</p>
+    <h1>用一句话说这顿怎么吃，<span>Agent 帮你把菜单想清楚。</span></h1>
+    <p class="lead">这是开源包「MealYOSU Kitchen Helper」的<b>工作流回放</b>：用户用自然语言描述本餐，本地 Agent 依据 Skill 只问缺失且关键的问题，经过两个确认门，最后输出一个 <code>kitchen_helper_v1</code> JSON 与离线 HTML 餐卡。本页以剧本回放演示每一步——在你的 Agent 中安装后即自动运行。</p>
     <div class="actions">
-      <a class="button button-primary" href="#demo">试试在线演示</a>
+      <a class="button button-primary" href="#demo">看一段完整对话</a>
       <a class="button button-secondary" href="#workflow">查看执行架构</a>
     </div>
   </div>
 </section>
 
-<!-- ===== Demo ===== -->
 <section id="demo">
   <div class="wrap">
-    <p class="eyebrow">Live demo</p>
-    <h2 class="sec">把确认的本餐，渲染成一张卡</h2>
-    <p class="sec-sub">下方是一个 <code>kitchen_helper_v1</code> 示例。你可以直接点「渲染」，或修改 JSON 后重试。校验器会拒绝未确认、含健康/食品裁决或未知字段的内容——与开源包 <code>validate.py</code> 行为一致。</p>
+    <p class="eyebrow">Interactive replay</p>
+    <h2 class="sec">从自然语言到一张餐卡</h2>
+    <p class="sec-sub">选择一个场景，逐步回放完整对话：用户开场 → 采访 → Gate 1 确认上下文 → 菜单候选 → Gate 2 确认菜单 → 输出 JSON → 本地渲染。右侧面板同步标出当前所处阶段。</p>
+
+    <div class="scenario-row" id="scenarioRow">
+      <button class="scenario" data-s="zh"><span class="s-title">中式家庭 · 工作日晚餐</span><span class="s-desc">清淡少油，米饭，35 分钟</span></button>
+      <button class="scenario" data-s="en"><span class="s-title">地中海 · 两人共享晚餐</span><span class="s-desc">bright flavours, 30 minutes</span></button>
+      <button class="scenario" data-s="fr"><span class="s-title">法国家庭 · 芝麻/花生排除</span><span class="s-desc">hard exclusion, 25 minutes</span></button>
+    </div>
 
     <div class="demo-workspace">
       <div class="demo-panel card">
-        <h3><span class="step">1</span> 确认的 JSON（kitchen_helper_v1）</h3>
-        <textarea id="jsonInput" class="json-input" spellcheck="false" aria-label="确认的 JSON"></textarea>
-        <div class="preset-row">
-          <button class="chip" data-fixture="zh">中文示例</button>
-          <button class="chip" data-fixture="en">English</button>
-          <button class="chip" data-fixture="fr">Français</button>
-          <button class="chip" data-fixture="unsafe">被拒绝的示例</button>
+        <div class="chat" id="chatBox" aria-live="polite"></div>
+        <div class="chat-controls">
+          <button id="nextBtn" class="button button-primary">下一步 ›</button>
+          <button id="restartBtn" class="button button-secondary">重新播放</button>
         </div>
-        <div class="demo-actions">
-          <button id="renderBtn" class="button button-primary">渲染餐卡</button>
-          <button id="resetBtn" class="button button-secondary">恢复示例</button>
-        </div>
-        <div id="msg" class="msg"></div>
+        <p class="note-small" style="margin:12px 0 0;">演示为本地剧本回放；真实使用中由你的本地 Agent 依据 Skill 自动执行，本包不连接任何服务。</p>
       </div>
 
-      <div class="demo-panel card">
-        <h3><span class="step">2</span> 本地渲染结果（离线 HTML 卡）</h3>
-        <div id="rendererOut" class="renderer-out empty">点「渲染餐卡」生成预览<br>（与开源包 render.py 输出一致）</div>
+      <div class="right-panel">
+        <div class="stage-card card">
+          <h3><span class="step">⇥</span> 工作流进度</h3>
+          <div class="stage-list" id="stageList"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">本地渲染结果（离线 HTML 餐卡）</h3>
+          <div id="rendererOut" class="renderer-out empty">确认菜单后，这里会出现与本仓库 render.py 一致的餐卡。</div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ===== Workflow ===== -->
 <section id="workflow">
   <div class="wrap">
     <p class="eyebrow">Executable architecture</p>
     <h2 class="sec">执行架构，不是概念示意</h2>
-    <p class="sec-sub">绿色 Gate 是用户必须输入的确认动作；其余节点由已安装本包 Prompt/Skills 的本地 Agent 按工作流自动运行。</p>
-    <div class="wf-frame">
-      <img src="workflow.svg" alt="MealYOSU Kitchen Helper 本地工作流" style="width:100%;height:auto;">
-    </div>
+    <p class="sec-sub">绿色 Gate 是用户必须输入的确认动作；其余节点由已安装本包 Prompt/Skills 的本地 Agent 自动运行。</p>
+    <div class="wf-frame"><img src="workflow.svg" alt="MealYOSU Kitchen Helper 本地工作流"></div>
   </div>
 </section>
 
-<!-- ===== Boundary ===== -->
 <section id="boundary">
   <div class="wrap">
     <p class="eyebrow">Public boundary</p>
@@ -242,11 +251,10 @@
   </div>
 </section>
 
-<!-- ===== Footer ===== -->
 <div class="wrap">
   <footer class="site">
     <p class="footer-brand"><span class="brand-mark"></span>食有数 / MealYOSU Kitchen Helper · 开源版演示</p>
-    <p>本页为开源包的交互演示，代码与样例采用 Apache-2.0。源码：<a href="https://github.com/lorelizpd/mealyosu-kitchenhelper" rel="nofollow">github.com/lorelizpd/mealyosu-kitchenhelper</a>。仅供日常做饭沟通参考，不替代专业意见。</p>
+    <p>本页为开源包的工作流回放演示，代码与样例采用 Apache-2.0。源码：<a href="https://github.com/lorelizpd/mealyosu-kitchenhelper" rel="nofollow">github.com/lorelizpd/mealyosu-kitchenhelper</a>。仅供日常做饭沟通参考，不替代专业意见。</p>
   </footer>
 </div>
 
@@ -254,81 +262,86 @@
 (function () {
   'use strict';
 
-  // ---- fixtures (mirror examples/*.json) ----
-  var FIXTURES = {
+  var STAGES = [
+    '用户开场：自然语言描述本餐',
+    'Agent 采访：只问缺失且关键的问题',
+    'Gate 1：确认/编辑本餐上下文',
+    'Agent 编排：1–3 个菜单候选',
+    'Gate 2：明确确认一个菜单',
+    '输出 kitchen_helper_v1 JSON',
+    '本地渲染 HTML 餐卡'
+  ];
+
+  var SCENARIOS = {
     zh: {
-      schema_version: "kitchen_helper_v1",
-      confirmed_by_user: true,
-      locale: "zh",
-      meal_suggestions: [
-        "鸡腿炖得软一些，青菜清炒或白灼，豆腐做清汤。",
-        "按已确认的清淡、少油、不放辣习惯调整。"
-      ]
+      title: '中式家庭 · 工作日晚餐',
+      turns: [
+        { who: 'user', text: '晚上三个人吃饭，35 分钟，有炒锅和电饭煲。家里有米饭、鸡蛋、豆腐、小白菜、番茄、香菇，还有一小块猪肉。想吃得清淡点，不要太重的晚饭。' },
+        { who: 'agent', text: '好的，先按您说的情况确认本餐的普通偏好：\n• 清淡、少油，不放辣\n• 配米饭\n• 优先用完小白菜和番茄\n这些作为这一餐的普通做饭偏好，可以吗？（也可以直接说想调整哪一项）' },
+        { who: 'gate', text: 'Gate 1 · 用户确认本餐上下文' },
+        { who: 'agent', text: '已确认。两个候选菜单：\n\n<b>主选：番茄炒蛋 + 香菇小白菜烧豆腐 + 米饭</b>\n米饭做能量基底，鸡蛋和豆腐是两样不重的蛋白质来源，番茄炒蛋的暖软和爽脆的小白菜形成对比，红绿白米四色协调，先煮饭再炒菜，最后下小白菜保持脆度。\n\n<b>备选：猪肉香菇小炒 + 白灼小白菜 + 米饭</b>\n如果想吃一道更实的主菜，就用猪肉配香菇，豆腐留到早餐。\n\n请问选哪一个？' },
+        { who: 'gate', text: 'Gate 2 · 用户选择并确认一个菜单' },
+        { who: 'user', text: '就主选吧，番茄炒蛋那个。' },
+        { who: 'json', text: '' },
+        { who: 'render', text: '' }
+      ],
+      memo: {
+        schema_version: 'kitchen_helper_v1',
+        confirmed_by_user: true,
+        locale: 'zh',
+        meal_suggestions: [
+          '番茄炒蛋、香菇小白菜烧豆腐，配米饭。',
+          '按已确认的清淡、少油、不放辣习惯调整。'
+        ]
+      }
     },
     en: {
-      schema_version: "kitchen_helper_v1",
-      confirmed_by_user: true,
-      locale: "en",
-      meal_suggestions: [
-        "Warm chickpeas and roasted vegetables with flatbread.",
-        "Finish with lemon and herbs for a fresh contrast."
-      ]
+      title: 'Mediterranean · shared dinner for two',
+      turns: [
+        { who: 'user', text: 'Dinner for two after work, 30 minutes, sheet pan and stovetop. We have chickpeas, bell peppers, zucchini, lemons, parsley, eggs and flatbread. Bright flavours, minimal washing up.' },
+        { who: 'agent', text: 'Thanks. Quick check on tonight’s context:\n• bright, fresh flavours\n• flatbread as the staple (not pasta)\n• one person prefers a substantial grain or bread component\nCan I use these as this meal’s confirmed context?' },
+        { who: 'gate', text: 'Gate 1 · user confirms this meal context' },
+        { who: 'agent', text: 'Confirmed. Two candidates:\n\n<b>Primary: roasted chickpeas, peppers & zucchini with lemon-parsley; warm flatbread; a soft egg on the side.</b>\nFlatbread is the requested base; chickpeas and egg give a satisfying centre; lemon and herbs added at the end keep it bright. Roast first, warm the bread near the end, cook the eggs last.\n\n<b>Alternative: pasta bowl</b>\nOnly if you prefer a bowl meal — toss the roast tray with pasta and lemon-parsley, skip the bread.\n\nWhich one?' },
+        { who: 'gate', text: 'Gate 2 · user selects and confirms one menu' },
+        { who: 'user', text: 'The flatbread table, please.' },
+        { who: 'json', text: '' },
+        { who: 'render', text: '' }
+      ],
+      memo: {
+        schema_version: 'kitchen_helper_v1',
+        confirmed_by_user: true,
+        locale: 'en',
+        meal_suggestions: [
+          'Warm chickpeas and roasted vegetables with flatbread.',
+          'Finish with lemon and herbs for a fresh contrast.'
+        ]
+      }
     },
     fr: {
-      schema_version: "kitchen_helper_v1",
-      confirmed_by_user: true,
-      locale: "fr",
-      meal_suggestions: [
-        "Omelette aux légumes, pommes de terre rôties et salade.",
-        "Ajoutez les herbes et le citron à la fin pour une note fraîche."
-      ]
-    },
-    unsafe: {
-      schema_version: "kitchen_helper_v1",
-      confirmed_by_user: false,
-      locale: "zh",
-      meal_suggestions: ["糖尿病所以建议别吃这道菜。"]
+      title: 'French household · peanut & sesame exclusion',
+      turns: [
+        { who: 'user', text: 'Deux personnes, 25 minutes, une poêle et un four. Œufs, pommes, courgettes, salade. Allergie grave aux arachides et au sésame.' },
+        { who: 'agent', text: 'La sécurité individuelle doit être vérifiée. Pour ce repas, puis-je traiter « arachide » et « sésame » comme des exclusions strictes, sans noter la raison ?' },
+        { who: 'user', text: 'Oui, excluez arachide et sésame pour ce dîner.' },
+        { who: 'gate', text: 'Gate 1 · contexte confirmé (exclusion stricte, sans raison)' },
+        { who: 'agent', text: 'Merci — vérifiez vous-même les étiquettes et la contamination croisée. \n\n<b>Omelette aux légumes, pommes de terre rôties et salade.</b>\nUne base familière, un légume frais à part, et une cuisson simple. Souhaitez-vous ce menu ?' },
+        { who: 'gate', text: 'Gate 2 · menu confirmé' },
+        { who: 'user', text: 'Oui, c’est parfait.' },
+        { who: 'json', text: '' },
+        { who: 'render', text: '' }
+      ],
+      memo: {
+        schema_version: 'kitchen_helper_v1',
+        confirmed_by_user: true,
+        locale: 'fr',
+        meal_suggestions: [
+          'Omelette aux légumes, pommes de terre rôties et salade.',
+          'Ajoutez les herbes et le citron à la fin pour une note fraîche.'
+        ]
+      }
     }
   };
 
-  // ---- validate.js mirror of validate.py ----
-  var ALLOWED_FIELDS = ["schema_version", "confirmed_by_user", "locale", "meal_suggestions"];
-  var UNSAFE_TERMS = [
-    "糖尿病", "高血压", "过敏", "药", "剂量", "吞咽", "可以吃", "不能吃",
-    "建议别吃", "丢弃", "停止食用", "allergy", "allergic", "medication",
-    "pregnan", "swallow", "food poisoning", "safe for", "unsafe for",
-    "you can eat", "you cannot eat", "should not eat", "do not eat",
-    "diagnos", "prescri", "dosage", "diabet", "allergi", "arachide",
-    "sésame", "sesame", "convient", "peut consommer"
-  ];
-
-  function validate(payload) {
-    if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) {
-      throw new Error('payload must be an object');
-    }
-    var unexpected = Object.keys(payload).filter(function (k) { return ALLOWED_FIELDS.indexOf(k) === -1; });
-    if (unexpected.length) { throw new Error('fields not allowed: ' + unexpected.sort().join(', ')); }
-    if (payload.schema_version !== 'kitchen_helper_v1') { throw new Error('schema_version must be kitchen_helper_v1'); }
-    if (payload.confirmed_by_user !== true) { throw new Error('explicit user confirmation is required before card generation'); }
-    var suggestions = payload.meal_suggestions;
-    if (!Array.isArray(suggestions) || !suggestions.length || !suggestions.every(function (s) { return typeof s === 'string' && s.trim(); })) {
-      throw new Error('meal_suggestions must be a non-empty list of text');
-    }
-    for (var i = 0; i < suggestions.length; i++) {
-      if (suggestions[i].length > 160) { throw new Error('unsafe text is not allowed in meal_suggestions'); }
-      var low = suggestions[i].toLowerCase();
-      for (var j = 0; j < UNSAFE_TERMS.length; j++) {
-        if (low.indexOf(UNSAFE_TERMS[j]) !== -1) { throw new Error('unsafe text is not allowed in meal_suggestions'); }
-      }
-    }
-    if (['en', 'zh', 'fr'].indexOf(payload.locale) === -1) { throw new Error('locale must be en, zh, or fr'); }
-    return {
-      locale: payload.locale,
-      meal_suggestions: suggestions.map(function (s) { return s.trim(); })
-    };
-  }
-
-  // ---- render.js mirror of render.py ----
   var COPY = {
     en: { lang: 'en', title: 'MealYOSU · Meal memo', heading: 'Meal memo', subtitle: 'Keep the confirmed plan for this meal.', confirmed: 'Confirmed · this meal only', section: 'Meal plan', empty: 'There is not enough confirmed everyday context yet.', footer: 'Synthetic example · local only · for everyday meal conversation, not professional advice.' },
     fr: { lang: 'fr', title: 'MealYOSU · Mémo du repas', heading: 'Mémo du repas', subtitle: 'Conservez le plan confirmé pour ce repas.', confirmed: 'Confirmé · pour ce repas', section: 'Menu', empty: 'Le contexte quotidien confirmé est encore insuffisant.', footer: 'Exemple synthétique · local uniquement · pour les échanges quotidiens, sans remplacer un avis professionnel.' },
@@ -341,9 +354,7 @@
 
   function renderCard(memo) {
     var c = COPY[memo.locale] || COPY.en;
-    var items = memo.meal_suggestions.map(function (s) {
-      return '<li>' + escapeHtml(s) + '</li>';
-    }).join('');
+    var items = memo.meal_suggestions.map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('');
     if (!items) { items = '<li>' + c.empty + '</li>'; }
     return '<div class="meal-card" lang="' + c.lang + '">' +
       '<div class="m-head">' +
@@ -357,55 +368,83 @@
     '</div>';
   }
 
-  // ---- DOM ----
-  var inputEl = document.getElementById('jsonInput');
-  var outEl = document.getElementById('rendererOut');
-  var msgEl = document.getElementById('msg');
+  // state
+  var chatBox = document.getElementById('chatBox');
+  var stageList = document.getElementById('stageList');
+  var rendererOut = document.getElementById('rendererOut');
+  var nextBtn = document.getElementById('nextBtn');
+  var restartBtn = document.getElementById('restartBtn');
+  var scenarioRow = document.getElementById('scenarioRow');
+  var current = null;   // scenario key
+  var step = 0;         // 0..turns.length
 
-  function setFixture(name) {
-    inputEl.value = JSON.stringify(FIXTURES[name], null, 2);
-    msgEl.textContent = '';
-    msgEl.className = 'msg';
-    outEl.className = 'renderer-out empty';
-    outEl.textContent = name === 'unsafe' ? '该示例会被校验器拒绝。点「渲染餐卡」查看原因。' : '点「渲染餐卡」生成预览';
+  function renderStages() {
+    stageList.innerHTML = STAGES.map(function (s, i) {
+      var cls = 'stage-item';
+      if (step > i + 1) { cls += ' done'; }
+      else if (step === i + 1) { cls += ' current'; }
+      return '<div class="' + cls + '"><span class="stage-dot"></span><span>' + s + '</span></div>';
+    }).join('');
   }
 
-  function doRender() {
-    msgEl.textContent = '';
-    msgEl.className = 'msg';
-    var raw;
-    try {
-      raw = JSON.parse(inputEl.value);
-    } catch (e) {
-      msgEl.className = 'msg err';
-      msgEl.textContent = 'JSON 解析失败：' + e.message;
-      return;
-    }
-    try {
-      var memo = validate(raw);
-      outEl.className = 'renderer-out';
-      outEl.innerHTML = renderCard(memo);
-      msgEl.className = 'msg ok';
-      msgEl.textContent = '✓ 校验通过（confirmed_by_user: true），已渲染本餐备忘。';
-    } catch (e) {
-      outEl.className = 'renderer-out empty';
-      outEl.textContent = '被校验器拒绝，未生成卡片。';
-      msgEl.className = 'msg err';
-      msgEl.textContent = '✗ 校验拒绝：' + e.message;
-    }
+  function addBubble(who, html) {
+    var d = document.createElement('div');
+    d.className = 'bubble ' + who;
+    d.innerHTML = html;
+    chatBox.appendChild(d);
+    chatBox.scrollTop = chatBox.scrollHeight;
   }
 
-  // ---- init ----
-  setFixture('zh');
-  document.getElementById('renderBtn').addEventListener('click', doRender);
-  document.getElementById('resetBtn').addEventListener('click', function () { setFixture('zh'); });
-  document.querySelectorAll('.chip').forEach(function (chip) {
-    chip.addEventListener('click', function () { setFixture(chip.getAttribute('data-fixture')); });
+  function playStep() {
+    var sc = SCENARIOS[current];
+    var t = sc.turns[step - 1];
+    if (!t) { return; }
+    if (t.who === 'user') { addBubble('user', escapeHtml(t.text)); }
+    else if (t.who === 'agent') { addBubble('agent', t.text); }
+    else if (t.who === 'gate') { addBubble('gate', t.text); }
+    else if (t.who === 'json') {
+      var pretty = JSON.stringify(sc.memo, null, 2);
+      addBubble('json', pretty + '<span class="meta">— Agent 输出的原始 kitchen_helper_v1 JSON（无 Markdown 围栏）</span>');
+    }
+    else if (t.who === 'render') {
+      rendererOut.className = 'renderer-out';
+      rendererOut.innerHTML = renderCard(sc.memo);
+      addBubble('agent', '已生成本餐备忘：确认的普通菜单会进入 JSON 与离线 HTML 卡；不包含任何健康原因或额外字段。');
+    }
+    renderStages();
+    var done = step >= sc.turns.length;
+    nextBtn.disabled = done;
+    if (done) { nextBtn.textContent = '已播完 ✓'; }
+  }
+
+  function loadScenario(key) {
+    current = key;
+    step = 0;
+    chatBox.innerHTML = '';
+    rendererOut.className = 'renderer-out empty';
+    rendererOut.innerHTML = '确认菜单后，这里会出现与本仓库 render.py 一致的餐卡。';
+    nextBtn.textContent = '下一步 ›';
+    nextBtn.disabled = false;
+    document.querySelectorAll('.scenario').forEach(function (s) {
+      s.classList.toggle('active', s.getAttribute('data-s') === key);
+    });
+    renderStages();
+    // first turn auto-plays
+    step = 1;
+    playStep();
+  }
+
+  nextBtn.addEventListener('click', function () {
+    var sc = SCENARIOS[current];
+    if (step < sc.turns.length) { step += 1; playStep(); }
   });
-  // Ctrl/Cmd + Enter to render
-  inputEl.addEventListener('keydown', function (e) {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); doRender(); }
+  restartBtn.addEventListener('click', function () { if (current) { loadScenario(current); } });
+  scenarioRow.addEventListener('click', function (e) {
+    var btn = e.target.closest('.scenario');
+    if (btn) { loadScenario(btn.getAttribute('data-s')); }
   });
+
+  loadScenario('zh');
 })();
 </script>
 </body>
