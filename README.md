@@ -49,18 +49,6 @@ open /tmp/kitchen-helper.html
 
 `--input` 只接受 `confirmed_by_user: true` 的 `kitchen_helper_v1`；任何待核对、健康、食品裁决或额外字段都会被拒绝，且不会生成卡片。
 
-## 浏览器演示（可选）
-
-[`studio-demo/`](studio-demo/) 是一个纯前端的演示页（与本仓库渲染器行为一致），可以直接用浏览器打开或部署到任意静态空间：
-
-```bash
-open studio-demo/index.html          # macOS
-xdg-open studio-demo/index.html      # Linux
-start studio-demo/index.html         # Windows
-```
-
-在演示页里编辑或粘贴一个 `kitchen_helper_v1` JSON，点「渲染餐卡」即可看到本地渲染结果；校验器会拒绝未确认、含健康/食品裁决或未知字段的内容。设计风格与 MealYOSU 官网一致。
-
 ## 给本地 Agent 使用
 
 把 `SYSTEM_PROMPT.md` 作为 Agent 的系统提示词，并把根目录 `SKILL.md`、`skills/preference-interview/SKILL.md`、`skills/menu-compose/SKILL.md`、`skills/recipe-retrieve/SKILL.md` 与可选的 `skills/selective-eating/SKILL.md` 放入同一 Agent 的 Skills 目录。完整顺序见 `WORKFLOW.md`：按需采访并确认本餐上下文；用户要求做法、份量、替代或依据时，先用已许可的菜谱源检索，再将来源事实和 MealYOSU 的餐桌判断分开表达；最后才确认菜单并输出 `kitchen_helper_v1` JSON。

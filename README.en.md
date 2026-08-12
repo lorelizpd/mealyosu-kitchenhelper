@@ -98,18 +98,6 @@ python3 -m mealyosu_kitchenhelper.demo \
 
 The renderer only accepts a confirmed `kitchen_helper_v1` object. It rejects unconfirmed plans, unknown fields, sensitive facts and individual food-safety or health conclusions.
 
-## Browser demo (optional)
-
-[`studio-demo/`](studio-demo/) is a fully static, browser-only mirror of the same validator + renderer. Open it locally or deploy it to any static host:
-
-```bash
-open studio-demo/index.html          # macOS
-xdg-open studio-demo/index.html      # Linux
-start studio-demo/index.html         # Windows
-```
-
-Edit or paste a `kitchen_helper_v1` JSON in the demo, click "Render card", and the local renderer produces the same HTML meal memo. The validator still rejects unconfirmed plans, unknown fields, sensitive facts and individual food-safety or health conclusions. Visual style matches the MealYOSU product site.
-
 ## Optional local recipe discovery
 
 The package includes no bundled recipe corpus. A user may synchronise a permitted Markdown repository and search it locally before the Agent adapts a method, quantity or timing:
