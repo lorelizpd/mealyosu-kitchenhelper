@@ -8,6 +8,15 @@ A portable, local-only Skill and workflow example for an everyday dietary-health
 
 This is not the hosted MealYOSU product. It does not connect to a website, external API, MCP server, database or any hosted service. It does not diagnose, retain user data, or decide that someone can or cannot eat a food.
 
+## Choose your setup
+
+- **A chatbot with one custom-instruction field**: copy [PROMPT-BUNDLE.md](PROMPT-BUNDLE.md) and follow [USAGE.md](USAGE.md) Path A. No code is required for the conversation.
+- **A local Agent with multiple Skills**: install `SYSTEM_PROMPT.md` and the Skill files, following [USAGE.md](USAGE.md) Path B.
+- **A Python 3.10+ environment too**: follow Path C to render a deterministic local HTML meal memo.
+- **A permitted local recipe source**: follow Path D to add source-aware methods, quantities and timings.
+
+See the complete step-by-step guide in [USAGE.md](USAGE.md).
+
 ## How it works
 
 ![MealYOSU Kitchen Helper local workflow](assets/workflow.svg)
@@ -88,6 +97,18 @@ python3 -m mealyosu_kitchenhelper.demo \
 ```
 
 The renderer only accepts a confirmed `kitchen_helper_v1` object. It rejects unconfirmed plans, unknown fields, sensitive facts and individual food-safety or health conclusions.
+
+## Browser demo (optional)
+
+[`studio-demo/`](studio-demo/) is a fully static, browser-only mirror of the same validator + renderer. Open it locally or deploy it to any static host:
+
+```bash
+open studio-demo/index.html          # macOS
+xdg-open studio-demo/index.html      # Linux
+start studio-demo/index.html         # Windows
+```
+
+Edit or paste a `kitchen_helper_v1` JSON in the demo, click "Render card", and the local renderer produces the same HTML meal memo. The validator still rejects unconfirmed plans, unknown fields, sensitive facts and individual food-safety or health conclusions. Visual style matches the MealYOSU product site.
 
 ## Optional local recipe discovery
 

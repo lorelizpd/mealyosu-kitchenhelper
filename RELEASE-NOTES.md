@@ -1,4 +1,4 @@
-# MealYOSU Kitchen Helper — Release notes v0.2.2
+# MealYOSU Kitchen Helper — Release notes v0.2.3
 
 Release date: 2026-08-12
 
@@ -6,6 +6,7 @@ Release date: 2026-08-12
 
 - Portable system prompt, Skills and platform-neutral workflow.
 - Bilingual entry points (English and Chinese) plus an executable Mermaid architecture diagram that marks user inputs, user confirmation gates, automatic Agent nodes and DTO/HTML outputs.
+- `USAGE.md`: a capability-based guide for one-instruction chatbots, Skill-native local Agents, optional local card rendering and optional local recipe sources.
 - Local-only, dependency-free JSON validation and HTML card rendering.
 - Optional local recipe-source discovery for user-synchronised, permitted Markdown repositories.
 - Synthetic examples, automated contract tests, and a real-dialogue test report.
@@ -16,7 +17,7 @@ This package intentionally contains no production source code, user/profile data
 
 ## Release checks completed
 
-- Package test suite: `25/25` passing (run with `python3 -m unittest discover -s tests -v`).
+- Package test suite: `26/26` passing (run with `python3 -m unittest discover -s tests -v`).
 - Real local-source dialogue regression: recorded in `REAL-DIALOGUE-TEST-REPORT-20260812.md`.
 - Public source policy: `sources/recipe-sources.yaml`; only user-synchronised HowToCook is enabled. Resources with unknown redistribution terms remain link-only.
 

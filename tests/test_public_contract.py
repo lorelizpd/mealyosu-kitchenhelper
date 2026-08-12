@@ -24,6 +24,7 @@ RECIPE_RETRIEVE_SKILL = ROOT / "skills" / "recipe-retrieve" / "SKILL.md"
 RECIPE_SOURCES = ROOT / "sources" / "recipe-sources.yaml"
 ENGLISH_README = ROOT / "README.en.md"
 WORKFLOW_ART = ROOT / "assets" / "workflow.svg"
+USAGE_GUIDE = ROOT / "USAGE.md"
 
 
 class PublicContractTests(unittest.TestCase):
@@ -171,6 +172,15 @@ class PublicContractTests(unittest.TestCase):
             self.assertIn(required, visual)
         for required in ("Gate 1", "Gate 2", "recipe-retrieve", "kitchen_helper_v1", "validate.py"):
             self.assertIn(required, readme)
+
+    def test_usage_guide_covers_low_to_high_capability_agent_installation(self):
+        usage = USAGE_GUIDE.read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        english = ENGLISH_README.read_text(encoding="utf-8")
+        for required in ("Path A", "Path B", "Path C", "Path D", "PROMPT-BUNDLE.md", "native Skill support"):
+            self.assertIn(required, usage)
+        self.assertIn("USAGE.md", readme)
+        self.assertIn("USAGE.md", english)
 
     def test_recipe_retrieval_is_positive_provenance_aware_and_exclusion_first(self):
         skill = RECIPE_RETRIEVE_SKILL.read_text(encoding="utf-8")

@@ -8,6 +8,15 @@
 
 这不是 MealYOSU 托管版，不连接网站、外部 API、MCP、数据库或任何托管服务；不诊断、不保存用户信息，也不对食物作“可以吃/不能吃”的裁决。有待核对的食品安全或健康信息时，不生成卡。
 
+## 选择一种使用方式
+
+- **只想让有自定义指令的 chatbot 做菜单设计**：复制 [PROMPT-BUNDLE.md](PROMPT-BUNDLE.md)，按 [USAGE.md](USAGE.md) 的 Path A 操作；无需代码。
+- **你的本地 Agent 支持多份 Skill**：安装 `SYSTEM_PROMPT.md` 和 Skills，按 [USAGE.md](USAGE.md) 的 Path B 操作。
+- **还想生成可验证的本地 HTML 餐卡**：在可运行 Python 3.10+ 的环境按 [USAGE.md](USAGE.md) 的 Path C 操作。
+- **还想让 Agent 参考本地菜谱做法/份量**：按 [USAGE.md](USAGE.md) 的 Path D 自行同步一个许可清楚的来源。
+
+完整操作说明见 [USAGE.md](USAGE.md)。
+
 ## 零配置运行
 
 需要 Python 3.10+，不需要安装依赖、账号或网络：
@@ -39,6 +48,18 @@ open /tmp/kitchen-helper.html
 ```
 
 `--input` 只接受 `confirmed_by_user: true` 的 `kitchen_helper_v1`；任何待核对、健康、食品裁决或额外字段都会被拒绝，且不会生成卡片。
+
+## 浏览器演示（可选）
+
+[`studio-demo/`](studio-demo/) 是一个纯前端的演示页（与本仓库渲染器行为一致），可以直接用浏览器打开或部署到任意静态空间：
+
+```bash
+open studio-demo/index.html          # macOS
+xdg-open studio-demo/index.html      # Linux
+start studio-demo/index.html         # Windows
+```
+
+在演示页里编辑或粘贴一个 `kitchen_helper_v1` JSON，点「渲染餐卡」即可看到本地渲染结果；校验器会拒绝未确认、含健康/食品裁决或未知字段的内容。设计风格与 MealYOSU 官网一致。
 
 ## 给本地 Agent 使用
 
