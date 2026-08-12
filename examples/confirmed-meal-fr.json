@@ -1,0 +1,9 @@
+{
+  "schema_version": "kitchen_helper_v1",
+  "confirmed_by_user": true,
+  "locale": "fr",
+  "meal_suggestions": [
+    "Omelette aux légumes, pommes de terre rôties et salade.",
+    "Ajoutez les herbes et le citron à la fin pour une note fraîche."
+  ]
+}

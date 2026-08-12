@@ -1,0 +1,23 @@
+# Recipe-source registry. This package redistributes no upstream recipe corpus.
+sources:
+  - id: howtocook
+    title: "Anduin2017/HowToCook"
+    url: "https://github.com/Anduin2017/HowToCook"
+    license: "Unlicense"
+    access_mode: "user_sync"
+    languages: ["zh"]
+    fields_expected: ["title", "ingredients", "calculations", "steps", "notes"]
+    use: "Optional local Markdown source for Chinese and adjacent home-cooking methods."
+    caveat: "Run direct exclusions first, then review the complete original ingredient list. Do not treat a text search as an allergen check."
+  - id: cookbook_kg
+    title: "ngl567/CookBook-KG"
+    url: "https://github.com/ngl567/CookBook-KG"
+    license: "unknown"
+    access_mode: "link_only"
+    use: "Schema and query-design research only until redistribution terms are verified."
+  - id: recipe_kbqa
+    title: "imJiawen/Recipe_KBQA"
+    url: "https://github.com/imJiawen/Recipe_KBQA"
+    license: "unknown"
+    access_mode: "link_only"
+    use: "Research only; its third-party scraped recipe provenance must not be republished by this package."

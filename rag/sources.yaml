@@ -1,0 +1,9 @@
+# A provenance template, not a bundled knowledge corpus.
+sources: []
+# Add an entry only after verifying both accuracy and redistribution rights:
+# - title: "..."
+#   url: "https://..."
+#   accessed_at: "YYYY-MM-DD"
+#   license_status: "redistributable|link_only"
+#   attribution: "..."
+
